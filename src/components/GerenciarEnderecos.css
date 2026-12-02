@@ -1,0 +1,352 @@
+.enderecos {
+  margin-top: 10px;
+}
+
+/* ===== Cabeçalho ===== */
+
+.enderecos-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.enderecos-cabecalho h3 {
+  margin: 0 0 3px 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.enderecos-cabecalho p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.45;
+  max-width: 460px;
+}
+
+.enderecos-btn-novo {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #0066ff;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.enderecos-btn-novo:hover { background: #0055d6; }
+
+/* ===== Avisos e estados ===== */
+
+.enderecos-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  background: #fffbe6;
+  border: 1px solid #f0e2a8;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #7a5c00;
+}
+
+.enderecos-estado {
+  margin: 0;
+  padding: 18px 0;
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+/* ===== Lista ===== */
+
+.enderecos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enderecos-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.enderecos-item-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.enderecos-item-texto strong {
+  font-size: 14px;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.enderecos-item-texto span {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.enderecos-item-cep {
+  font-size: 11.5px !important;
+  color: #94a3b8 !important;
+}
+
+.enderecos-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px !important;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.enderecos-etiqueta.no-mapa {
+  background: #e6f4ea;
+  color: #137333 !important;
+}
+
+.enderecos-etiqueta.sem-mapa {
+  background: #fef0e3;
+  color: #995100 !important;
+}
+
+.enderecos-item-acoes {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.enderecos-item-acoes button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enderecos-item-acoes button:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.enderecos-item-acoes button.perigo:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.enderecos-item-acoes button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Formulário ===== */
+
+.enderecos-form {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.enderecos-form h4 {
+  margin: 0 0 14px 0;
+  font-size: 14.5px;
+  color: #0f172a;
+}
+
+.enderecos-linha {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.enderecos-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.enderecos-campo.cep { flex: 0 0 120px; }
+.enderecos-campo.numero { flex: 0 0 90px; }
+.enderecos-campo.uf { flex: 0 0 70px; }
+
+.enderecos-campo label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.enderecos-campo input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+}
+
+.enderecos-campo input:focus { border-color: #0066ff; }
+
+.enderecos-campo input:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.enderecos-campo small {
+  font-size: 11px;
+  color: #0066ff;
+}
+
+.enderecos-form-acoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.enderecos-btn-cancelar,
+.enderecos-btn-salvar,
+.enderecos-btn-excluir {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.enderecos-btn-cancelar {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  font-weight: 600;
+}
+
+.enderecos-btn-cancelar:hover:not(:disabled) { background: #f1f5f9; }
+
+.enderecos-btn-salvar {
+  flex: 2;
+  border: none;
+  background: #0066ff;
+  color: #fff;
+  font-weight: 700;
+}
+
+.enderecos-btn-salvar:hover:not(:disabled) { background: #0055d6; }
+
+.enderecos-btn-excluir {
+  flex: 1;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 700;
+}
+
+.enderecos-btn-excluir:hover:not(:disabled) { background: #b91c1c; }
+
+.enderecos-btn-cancelar:disabled,
+.enderecos-btn-salvar:disabled,
+.enderecos-btn-excluir:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== Modal de exclusão ===== */
+
+.enderecos-modal {
+  max-width: 420px;
+  text-align: center;
+}
+
+.enderecos-modal-icone {
+  font-size: 40px;
+  color: #dc2626;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.enderecos-modal h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.enderecos-modal p {
+  margin: 0 0 8px 0;
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.enderecos-modal-aviso {
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+  margin-bottom: 18px !important;
+}
+
+.enderecos-modal-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+/* ===== Telas pequenas ===== */
+
+@media (max-width: 640px) {
+  .enderecos-linha {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .enderecos-campo.cep,
+  .enderecos-campo.numero,
+  .enderecos-campo.uf {
+    flex: 1;
+  }
+
+  .enderecos-btn-novo { width: 100%; justify-content: center; }
+
+  .enderecos-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .enderecos-item-acoes { justify-content: flex-end; }
+}

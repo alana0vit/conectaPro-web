@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import BackButton from "../../components/BackButton";
+import GerenciarEnderecos from "../../components/GerenciarEnderecos";
 import api from "../../services/api";
 import { getImageUrl } from "../../utils/imageUtils";
 import "./EditarPerfil.css";
@@ -11,7 +12,6 @@ function EditarPerfil() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [categoriasBanco, setCategoriasBanco] = useState([]);
-  const [, setEnderecoId] = useState(null);
   const [usuarioAtual, setUsuarioAtual] = useState(null);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [fotoPreview, setFotoPreview] = useState(null);
@@ -32,14 +32,6 @@ function EditarPerfil() {
         setUsuarioAtual(userData);
         setFotoPreview(getImageUrl(userData.photo));
 
-        const resAddress = await api.get(`/api/user/${userId}/addresses`);
-        let addressData = {};
-        if (resAddress.data.length > 0) {
-          const end = resAddress.data[0];
-          setEnderecoId(end.id);
-          addressData = end;
-        }
-
         if (userData.userType === "PROFESSIONAL") {
           const resCat = await api.get("/api/category");
           setCategoriasBanco(resCat.data);
@@ -58,12 +50,6 @@ function EditarPerfil() {
           birthDate: birthDateFormated,
           categoryId:
             userData.categories?.length > 0 ? userData.categories[0].id : "",
-          zipCode: addressData.zipCode || "",
-          street: addressData.street || "",
-          number: addressData.number || "",
-          neighborhood: addressData.neighborhood || "",
-          city: addressData.city || "",
-          state: addressData.state || "",
         });
       } catch (error) {
         console.error("Erro ao carregar perfil:", error);
@@ -75,25 +61,6 @@ function EditarPerfil() {
 
     if (userId) carregarDadosDoPerfil();
   }, [userId, reset]);
-
-  const buscarEnderecoPorCep = async (cep) => {
-    const cepLimpo = String(cep).replace(/\D/g, "");
-    if (cepLimpo.length !== 8) return;
-    try {
-      const res = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
-      const dados = await res.json();
-      if (dados.erro) {
-        toast.error("CEP não encontrado. Preencha o endereço manualmente.");
-        return;
-      }
-      setValue("street", dados.logradouro || "");
-      setValue("neighborhood", dados.bairro || "");
-      setValue("city", dados.localidade || "");
-      setValue("state", dados.uf || "");
-    } catch {
-      toast.error("Não foi possível buscar o CEP. Verifique sua conexão.");
-    }
-  };
 
   const handleFotoChange = async (e) => {
     const file = e.target.files[0];
@@ -162,14 +129,6 @@ function EditarPerfil() {
           usuarioAtual.userType === "PROFESSIONAL" && data.categoryId
             ? [Number(data.categoryId)]
             : [],
-        address: {
-          street: data.street,
-          number: data.number,
-          neighborhood: data.neighborhood,
-          city: data.city,
-          state: data.state,
-          zipCode: data.zipCode,
-        },
       };
 
       await api.put(`/api/user/${userId}`, usuarioPayload);
@@ -320,68 +279,7 @@ function EditarPerfil() {
               <div className="form-layout-column">
                 <section className="form-section">
                   <div className="form-vertical-stack">
-                    <div className="input-group">
-                      <label>CEP</label>
-                      <div className="input-wrapper">
-                        <input
-                          type="text"
-                          {...register("zipCode", { required: true })}
-                          onBlur={(e) => buscarEnderecoPorCep(e.target.value)}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-inline-row">
-                      <div className="input-group text-grow">
-                        <label>Rua</label>
-                        <div className="input-wrapper">
-                          <input
-                            type="text"
-                            {...register("street", { required: true })}
-                          />
-                        </div>
-                      </div>
-                      <div className="input-group text-short">
-                        <label>Número</label>
-                        <div className="input-wrapper">
-                          <input type="text" {...register("number")} />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="input-group">
-                      <label>Bairro</label>
-                      <div className="input-wrapper">
-                        <input
-                          type="text"
-                          {...register("neighborhood", { required: true })}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-inline-row">
-                      <div className="input-group text-grow">
-                        <label>Cidade</label>
-                        <div className="input-wrapper">
-                          <input
-                            type="text"
-                            {...register("city", { required: true })}
-                          />
-                        </div>
-                      </div>
-                      <div className="input-group text-short">
-                        <label>Estado (UF)</label>
-                        <div className="input-wrapper">
-                          <input
-                            type="text"
-                            {...register("state", {
-                              required: true,
-                              maxLength: 2,
-                            })}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <GerenciarEnderecos userId={userId} />
 
                     <div className="input-group">
                       <label className="label-confirm-danger">
