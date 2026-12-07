@@ -8,6 +8,8 @@ import { extrairMensagemErro } from '../../utils/errorUtils';
 import DemandInfoBadges from '../../components/DemandInfoBadges';
 import DemandFotos from '../../components/DemandFotos';
 import FotosPicker from '../../components/FotosPicker';
+import ChatDemanda from '../../components/ChatDemanda';
+import useChatNotificacoes from '../../utils/useChatNotificacoes';
 import usePagamentoRetorno from '../../utils/usePagamentoRetorno';
 import './DashboardCliente.css';
 
@@ -22,6 +24,7 @@ function DashboardCliente() {
   const [buscaTexto, setBuscaTexto] = useState('');
   const [confirmacaoExclusao, setConfirmacaoExclusao] = useState(null);
   const [excluindoDemanda, setExcluindoDemanda] = useState(false);
+  const [chatDemanda, setChatDemanda] = useState(null);
 
   const [pedidoParaAvaliar, setPedidoParaAvaliar] = useState(null);
   const [estrelas, setEstrelas] = useState(5);
@@ -59,6 +62,14 @@ function DashboardCliente() {
     } finally {
       if (!silencioso) setLoading(false);
     }
+  };
+
+  // Selo de não lidas em tempo real, via /user/queue/notifications.
+  const { naoLidas, marcarLidas } = useChatNotificacoes(clienteId, chatDemanda?.id);
+
+  const abrirChat = (pedido) => {
+    setPedidoDetalhado(null);
+    setChatDemanda(pedido);
   };
 
   const buscarAvaliacoes = async () => {
@@ -409,6 +420,19 @@ function DashboardCliente() {
                           <i className="bi bi-eye"></i> Ver mais detalhes
                         </span>
 
+                        {contatoLiberado(pedido.demandStatus) && (
+                          <button
+                            type="button"
+                            className={`btn-conversar-card${naoLidas[pedido.id] > 0 ? ' tem-nao-lidas' : ''}`}
+                            onClick={() => abrirChat(pedido)}
+                          >
+                            <i className="bi bi-chat-dots"></i> Conversar
+                            {naoLidas[pedido.id] > 0 && (
+                              <span className="chatd-nao-lidas">{naoLidas[pedido.id]}</span>
+                            )}
+                          </button>
+                        )}
+
                         {['REJEITADO', 'EXPIRADO'].includes(String(pedido.demandStatus || '').toUpperCase()) && (
                           <button
                             type="button"
@@ -500,6 +524,18 @@ function DashboardCliente() {
               </div>
 
               <div className="modal-sheet-footer-actions">
+                {contatoLiberado(pedidoDetalhado.demandStatus) && (
+                  <button
+                    className="btn-modal-submit-primary"
+                    onClick={() => abrirChat(pedidoDetalhado)}
+                  >
+                    <i className="bi bi-chat-dots"></i> Conversar com o profissional
+                    {naoLidas[pedidoDetalhado.id] > 0 && (
+                      <span className="chatd-nao-lidas">{naoLidas[pedidoDetalhado.id]}</span>
+                    )}
+                  </button>
+                )}
+
                 {String(pedidoDetalhado.demandStatus || '').toUpperCase() === 'ABERTO' && (
                   <button
                     className="btn-modal-submit-primary"
@@ -671,6 +707,15 @@ function DashboardCliente() {
             </div>
           </div>
         </div>
+      )}
+      {chatDemanda && (
+        <ChatDemanda
+          demanda={chatDemanda}
+          usuarioId={clienteId}
+          nomeOutraParte={chatDemanda.professionalId?.name || 'Profissional'}
+          onFechar={() => setChatDemanda(null)}
+          onLidas={marcarLidas}
+        />
       )}
     </div>
   );

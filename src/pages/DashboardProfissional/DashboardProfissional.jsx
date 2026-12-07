@@ -4,9 +4,11 @@ import { toast } from "react-toastify";
 import api from "../../services/api";
 import { extrairMensagemErro } from "../../utils/errorUtils";
 import DetalhesSolicitacao from "../DetalhesSolicitacao/DetalhesSolicitacao";
-import { traduzirStatus, getStatusClass } from "../../utils/statusUtils";
+import { traduzirStatus, getStatusClass, contatoLiberado } from "../../utils/statusUtils";
 import DemandInfoBadges from "../../components/DemandInfoBadges";
 import DemandFotos from '../../components/DemandFotos';
+import ChatDemanda from '../../components/ChatDemanda';
+import useChatNotificacoes from '../../utils/useChatNotificacoes';
 import usePagamentoRetorno from "../../utils/usePagamentoRetorno";
 import "./DashboardProfissional.css";
 
@@ -21,6 +23,7 @@ function DashboardProfissional() {
   const [buscaTexto, setBuscaTexto] = useState('');
   const [dadosPerfil, setDadosPerfil] = useState(null);
   const [aceite, setAceite] = useState({ visivel: false, pedidoId: null, valor: "" });
+  const [chatDemanda, setChatDemanda] = useState(null);
 
   const [confirmacao, setConfirmacao] = useState({
     visivel: false,
@@ -63,6 +66,14 @@ function DashboardProfissional() {
     } finally {
       if (!silencioso) setLoading(false);
     }
+  };
+
+  // Selo de não lidas em tempo real, via /user/queue/notifications.
+  const { naoLidas, marcarLidas } = useChatNotificacoes(profesionalId, chatDemanda?.id);
+
+  const abrirChat = (pedido) => {
+    setPedidoDetalhado(null);
+    setChatDemanda(pedido);
   };
 
   useEffect(() => {
@@ -319,9 +330,17 @@ function DashboardProfissional() {
                           </button>
                         )}
                         {String(p.demandStatus).toUpperCase() === "AGUARDANDO" && (
-                          <button className="btn-action details" style={{ width: "100%" }} onClick={() => setPedidoDetalhado(p)}>
-                            <i className="bi bi-eye"></i> Ver detalhes
-                          </button>
+                          <>
+                            <button className="btn-action details" onClick={() => setPedidoDetalhado(p)}>
+                              <i className="bi bi-eye"></i> Detalhes
+                            </button>
+                            <button className="btn-action accept" onClick={() => abrirChat(p)}>
+                              <i className="bi bi-chat-dots"></i> Conversar
+                              {naoLidas[p.id] > 0 && (
+                                <span className="chatd-nao-lidas">{naoLidas[p.id]}</span>
+                              )}
+                            </button>
+                          </>
                         )}
                       </div>
                     )}
@@ -357,6 +376,19 @@ function DashboardProfissional() {
               </div>
 
               <div style={{ marginTop: '10px', borderTop: '1px solid #eee', paddingTop: '15px' }}>
+                {contatoLiberado(pedidoDetalhado.demandStatus) && (
+                  <button
+                    className="btn-action accept"
+                    style={{ width: "100%", marginBottom: "12px" }}
+                    onClick={() => abrirChat(pedidoDetalhado)}
+                  >
+                    <i className="bi bi-chat-dots"></i> Conversar com o cliente
+                    {naoLidas[pedidoDetalhado.id] > 0 && (
+                      <span className="chatd-nao-lidas">{naoLidas[pedidoDetalhado.id]}</span>
+                    )}
+                  </button>
+                )}
+
                 {String(pedidoDetalhado.demandStatus).toUpperCase() === 'ABERTO' && (
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <button className="btn-action accept" style={{ flex: 1 }} onClick={(e) => abrirAceite(e, pedidoDetalhado)}>Aceitar Serviço</button>
@@ -435,6 +467,15 @@ function DashboardProfissional() {
             </div>
           </div>
         </div>
+      )}
+      {chatDemanda && (
+        <ChatDemanda
+          demanda={chatDemanda}
+          usuarioId={profesionalId}
+          nomeOutraParte={chatDemanda.clientId?.name || 'Cliente'}
+          onFechar={() => setChatDemanda(null)}
+          onLidas={marcarLidas}
+        />
       )}
     </div>
   );
