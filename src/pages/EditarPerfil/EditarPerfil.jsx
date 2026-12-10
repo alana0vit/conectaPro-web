@@ -21,7 +21,13 @@ function EditarPerfil() {
 
   const { register, handleSubmit, reset, setValue } = useForm();
 
-  const userStorage = JSON.parse(localStorage.getItem("@ConectaPro:user"));
+  const userStorage = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("@ConectaPro:user") || "null");
+    } catch {
+      return null;
+    }
+  })();
   const userId = userStorage?.id;
 
   useEffect(() => {
@@ -34,7 +40,7 @@ function EditarPerfil() {
 
         if (userData.userType === "PROFESSIONAL") {
           const resCat = await api.get("/api/category");
-          setCategoriasBanco(resCat.data);
+          setCategoriasBanco(Array.isArray(resCat.data) ? resCat.data : []);
         }
 
         let birthDateFormated = userData.birthDate;
@@ -133,7 +139,7 @@ function EditarPerfil() {
 
       await api.put(`/api/user/${userId}`, usuarioPayload);
 
-      if (data.name !== userStorage.name) {
+      if (userStorage && data.name !== userStorage?.name) {
         const novoUserStorage = { ...userStorage, name: data.name };
         localStorage.setItem(
           "@ConectaPro:user",
@@ -261,7 +267,7 @@ function EditarPerfil() {
                             {...register("categoryId", { required: true })}
                           >
                             <option value="">Selecione...</option>
-                            {categoriasBanco.map((cat) => (
+                            {(Array.isArray(categoriasBanco) ? categoriasBanco : []).map((cat) => (
                               <option key={cat.id} value={cat.id}>
                                 {cat.name}
                               </option>

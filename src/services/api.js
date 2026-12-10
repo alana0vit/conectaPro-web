@@ -1,10 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
-  headers: {
-    'ngrok-skip-browser-warning': 'true',
-  }
+  baseURL: import.meta.env.VITE_API_URL || 'https://backend-conectapro.onrender.com',
+  timeout: 90000,
 });
 
 api.interceptors.request.use((config) => {

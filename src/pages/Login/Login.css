@@ -109,6 +109,11 @@
     background-color: #0056b3;
 }
 
+.btn-login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .login-footer {
     margin-top: 2rem;
     text-align: center;
