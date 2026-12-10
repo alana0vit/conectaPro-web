@@ -21,7 +21,13 @@ function EditarPerfil() {
 
   const { register, handleSubmit, reset, setValue } = useForm();
 
-  JSON.parse(localStorage.getItem("@ConectaPro:user") || "null")
+  const userStorage = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("@ConectaPro:user") || "null");
+    } catch {
+      return null;
+    }
+  })();
   const userId = userStorage?.id;
 
   useEffect(() => {
@@ -133,7 +139,7 @@ function EditarPerfil() {
 
       await api.put(`/api/user/${userId}`, usuarioPayload);
 
-      if (data.name !== userStorage.name) {
+      if (userStorage && data.name !== userStorage?.name) {
         const novoUserStorage = { ...userStorage, name: data.name };
         localStorage.setItem(
           "@ConectaPro:user",
