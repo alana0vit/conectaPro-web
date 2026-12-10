@@ -1,18 +1,41 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.png';
 import './Header.css';
 
+function lerUsuarioStorage() {
+  try {
+    const raw = localStorage.getItem('@ConectaPro:user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    localStorage.removeItem('@ConectaPro:user');
+    return null;
+  }
+}
+
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [user, setUser] = useState(() => lerUsuarioStorage());
 
-  const userStorage = localStorage.getItem('@ConectaPro:user');
-  const user = userStorage ? JSON.parse(userStorage) : null;
+  useEffect(() => {
+    setUser(lerUsuarioStorage());
+  }, [location.pathname]);
 
   const fazerLogout = () => {
     localStorage.removeItem('@ConectaPro:user');
+    setUser(null);
     // replace: o botão "voltar" do navegador não leva de volta a uma tela logada.
     navigate('/', { replace: true });
   };
+
+  const primeiroNome = (
+    user?.name ||
+    user?.email?.split('@')[0] ||
+    'Usuário'
+  )
+    .trim()
+    .split(/\s+/)[0];
 
   return (
     <header className="header">
@@ -46,7 +69,7 @@ const Header = () => {
               </Link>
 
               <span className="user-greeting">
-                Olá, {(user?.name || user?.email?.split('@')[0] || 'Usuário').trim().split(' ')[0]}
+                Olá, {primeiroNome}
               </span>
               <button onClick={fazerLogout} className="btn-logout">Sair</button>
             </div>
