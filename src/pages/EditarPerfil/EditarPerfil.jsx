@@ -39,7 +39,7 @@ function EditarPerfil() {
 
         let birthDateFormated = userData.birthDate;
         if (birthDateFormated && birthDateFormated.includes("/")) {
-          const [dia, mes, ano] = birthDateFormated.split("/");
+          const [dia, mes, ano] = (birthDateFormated || '').split("/");
           birthDateFormated = `${ano}-${mes}-${dia}`;
         }
 
