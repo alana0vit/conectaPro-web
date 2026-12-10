@@ -54,10 +54,18 @@ const Login = () => {
     } catch (error) {
       toast.dismiss("render-cold-start");
       console.error("Erro na autenticação:", error);
-      const mensagemErro =
-        typeof error.response?.data === "string"
-          ? error.response.data
-          : error.response?.data?.message || "E-mail ou senha incorretos.";
+
+      let mensagemErro = "E-mail ou senha incorretos.";
+
+      if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
+        mensagemErro = "O servidor demorou para responder (iniciando). Tente clicar em Entrar novamente.";
+      } else if (!error.response) {
+        mensagemErro = "Não foi possível conectar ao servidor. Verifique sua conexão ou tente novamente em instantes.";
+      } else if (typeof error.response.data === "string" && error.response.data.trim()) {
+        mensagemErro = error.response.data;
+      } else if (error.response.data?.message) {
+        mensagemErro = error.response.data.message;
+      }
       toast.error(mensagemErro, { toastId: "login-error" });
     } finally {
       clearTimeout(slowServerTimer);
