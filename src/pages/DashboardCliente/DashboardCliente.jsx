@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import api from '../../services/api';
@@ -39,7 +39,7 @@ function DashboardCliente() {
   const usuarioLogado = userStorage && userStorage !== "undefined" ? JSON.parse(userStorage) : null;
   const clienteId = usuarioLogado?.id;
 
-  const buscarMeusPedidos = async (silencioso = false) => {
+  const buscarMeusPedidos = useCallback(async (silencioso = false) => {
     if (!clienteId) return;
 
     try {
@@ -62,7 +62,7 @@ function DashboardCliente() {
     } finally {
       if (!silencioso) setLoading(false);
     }
-  };
+  }, [clienteId]);
 
   // Selo de não lidas em tempo real, via /user/queue/notifications.
   const { naoLidas, marcarLidas } = useChatNotificacoes(clienteId, chatDemanda?.id);
@@ -72,7 +72,7 @@ function DashboardCliente() {
     setChatDemanda(pedido);
   };
 
-  const buscarAvaliacoes = async () => {
+  const buscarAvaliacoes = useCallback(async () => {
     if (!clienteId) return;
     try {
       const res = await api.get(`/api/rating/user/${clienteId}/evaluator`);
@@ -87,7 +87,7 @@ function DashboardCliente() {
     } catch (err) {
       console.error("Erro ao carregar avaliações:", err);
     }
-  };
+  }, [clienteId]);
 
   const confirmarExclusao = async () => {
     if (!confirmacaoExclusao) return;
@@ -109,7 +109,7 @@ function DashboardCliente() {
   useEffect(() => {
     buscarMeusPedidos();
     buscarAvaliacoes();
-  }, [clienteId]);
+  }, [buscarMeusPedidos, buscarAvaliacoes]);
 
   // Volta do checkout: recarrega os pedidos e abre a aba "Em andamento" se foi aprovado.
   usePagamentoRetorno((status) => {
@@ -122,7 +122,7 @@ function DashboardCliente() {
     if (!clienteId) return;
     const id = setInterval(() => buscarMeusPedidos(true), INTERVALO_REFRESH);
     return () => clearInterval(id);
-  }, []);
+  }, [clienteId, buscarMeusPedidos]);
 
   const iniciarPagamento = async (demanda) => {
     try {

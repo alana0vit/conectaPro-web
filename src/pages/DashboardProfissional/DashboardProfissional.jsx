@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../../services/api";
@@ -37,7 +37,7 @@ function DashboardProfissional() {
     userStorage && userStorage !== "undefined" ? JSON.parse(userStorage) : null;
   const profesionalId = usuarioLogado?.id;
 
-  const buscarPedidos = async (silencioso = false) => {
+  const buscarPedidos = useCallback(async (silencioso = false) => {
     if (!profesionalId) return null;
 
     try {
@@ -66,7 +66,7 @@ function DashboardProfissional() {
     } finally {
       if (!silencioso) setLoading(false);
     }
-  };
+  }, [profesionalId]);
 
   // Selo de não lidas em tempo real, via /user/queue/notifications.
   const { naoLidas, marcarLidas } = useChatNotificacoes(profesionalId, chatDemanda?.id);
@@ -78,7 +78,7 @@ function DashboardProfissional() {
 
   useEffect(() => {
     buscarPedidos();
-  }, [profesionalId]);
+  }, [buscarPedidos]);
 
   // Volta do checkout do plano: recarrega o perfil para mostrar o selo/plano ativo.
   usePagamentoRetorno(() => {
@@ -89,7 +89,7 @@ function DashboardProfissional() {
     if (!profesionalId) return;
     const id = setInterval(() => buscarPedidos(true), INTERVALO_REFRESH);
     return () => clearInterval(id);
-  }, []);
+  }, [profesionalId, buscarPedidos]);
 
   const abrirAceite = (e, pedido) => {
     e.stopPropagation();
@@ -193,11 +193,11 @@ function DashboardProfissional() {
                   </span>
                 </div>
                 {dadosPerfil.verified && (
-                  <span style={{ background:'#eaf3ff', color:'#2563eb', padding:'6px 12px', borderRadius:'50px', fontSize:'13px', fontWeight:800 }}>
+                  <span style={{ background: '#eaf3ff', color: '#2563eb', padding: '6px 12px', borderRadius: '50px', fontSize: '13px', fontWeight: 800 }}>
                     <i className="bi bi-patch-check-fill"></i> {dadosPerfil.activePlanName || 'Verificado'}
                   </span>
                 )}
-                <button type="button" onClick={() => navigate('/planos')} style={{ border:'0', background:'#111827', color:'#fff', padding:'7px 13px', borderRadius:'50px', fontWeight:700, cursor:'pointer' }}>
+                <button type="button" onClick={() => navigate('/planos')} style={{ border: '0', background: '#111827', color: '#fff', padding: '7px 13px', borderRadius: '50px', fontWeight: 700, cursor: 'pointer' }}>
                   <i className="bi bi-award"></i> {dadosPerfil.verified ? 'Gerenciar plano' : 'Ver planos'}
                 </button>
               </div>
@@ -418,11 +418,11 @@ function DashboardProfissional() {
         <div className="modal-overlay" style={{ zIndex: 1090 }}>
           <div className="modal-container" style={{ maxWidth: '430px', padding: '26px' }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0, fontSize: 20, color: '#0f172a' }}>Aceitar serviço</h3>
-            <p style={{ color:'#64748b', fontSize:'14px', lineHeight:1.5, margin: '0 0 18px' }}>
+            <p style={{ color: '#64748b', fontSize: '14px', lineHeight: 1.5, margin: '0 0 18px' }}>
               Defina o valor final que será apresentado ao cliente no checkout.
             </p>
             <form onSubmit={confirmarAceite}>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:700, marginBottom:6, color:'#334155' }}>Valor final (R$)</label>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: 6, color: '#334155' }}>Valor final (R$)</label>
               <input
                 type="number"
                 min="0.01"
@@ -433,7 +433,7 @@ function DashboardProfissional() {
                 className="modal-input"
               />
               <div className="modal-actions">
-                <button type="button" className="btn-cancelar" onClick={() => setAceite({ visivel:false, pedidoId:null, valor:"" })}>Cancelar</button>
+                <button type="button" className="btn-cancelar" onClick={() => setAceite({ visivel: false, pedidoId: null, valor: "" })}>Cancelar</button>
                 <button type="submit" className="btn-confirmar">Aceitar e enviar para pagamento</button>
               </div>
             </form>

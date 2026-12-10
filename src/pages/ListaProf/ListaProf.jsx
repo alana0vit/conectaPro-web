@@ -150,14 +150,17 @@ function ListaProf() {
     }
   };
 
+  const lidarComBuscaRef = useRef(lidarComBusca);
+  lidarComBuscaRef.current = lidarComBusca;
+
   // --- NOVO USEEFFECT (AUTO-FILTRO DO JÃO PEDRO) ---
   // Este useEffect vigia as mudanças nos filtros.
   // Quando a categoria, as estrelas, o raio ou o GPS mudarem, ele dispara a busca automaticamente.
   // IMPORTANTE: 'termoBusca' (o texto digitado) foi excluído propositalmente para não fazer uma chamada
   // à API a cada letra digitada, o que derrubaria o servidor. A busca por texto ainda depende do botão/Enter.
   useEffect(() => {
-    // Chamamos o lidarComBusca sem evento (undefined), e ele usa os estados atuais.
-    lidarComBusca();
+    // Chamamos o lidarComBusca via ref para sempre ler os estados atuais sem disparar a cada tecla digitada.
+    lidarComBuscaRef.current();
   }, [categoriaSelecionada, filtroEstrelas, raioKm, usandoLocalizacao]);
   // ------------------------------------
 
