@@ -51,9 +51,10 @@ const Cadastro = () => {
     const buscarCategorias = async () => {
       try {
         const response = await api.get("/api/category");
-        setCategoriasBanco(response.data);
+        setCategoriasBanco(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.error("Erro ao buscar categorias:", error);
+        setCategoriasBanco([]);
       }
     };
     buscarCategorias();
