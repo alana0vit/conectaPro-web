@@ -70,7 +70,7 @@ const Cadastro = () => {
 
       let dataFormatada = data.birthDate;
       if (data.birthDate && data.birthDate.includes('-')) {
-        const [ano, mes, dia] = data.birthDate.split('-');
+        const [ano, mes, dia] = (data?.birthDate || '').split('-');
         dataFormatada = `${dia}/${mes}/${ano}`;
       }
 
@@ -165,7 +165,7 @@ const Cadastro = () => {
           <div className="modal-sucesso">
             <i className="bi bi-check-circle-fill icon-sucesso"></i>
             <h2 className="title-serif">Cadastro Realizado!</h2>
-            <p>Usuário cadastrado com sucesso.<br/>Você será direcionado para o login em instantes...</p>
+            <p>Usuário cadastrado com sucesso.<br />Você será direcionado para o login em instantes...</p>
           </div>
         </div>
       )}

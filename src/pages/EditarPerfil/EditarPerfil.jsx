@@ -112,7 +112,7 @@ function EditarPerfil() {
 
   const onSubmit = async (data) => {
     try {
-      const [ano, mes, dia] = data.birthDate.split("-");
+      const [ano, mes, dia] = (data?.birthDate || '').split('-');
       const dataFormatada = `${dia}/${mes}/${ano}`;
 
       const usuarioPayload = {
