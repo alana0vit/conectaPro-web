@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.png';
 import './Header.css';
@@ -15,16 +15,14 @@ function lerUsuarioStorage() {
 
 const Header = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [user, setUser] = useState(() => lerUsuarioStorage());
+  useLocation(); // Garante re-render ao navegar entre rotas (ex.: após login ou editar perfil)
+  const [, setVersaoStorage] = useState(0);
 
-  useEffect(() => {
-    setUser(lerUsuarioStorage());
-  }, [location.pathname]);
+  const user = lerUsuarioStorage();
 
   const fazerLogout = () => {
     localStorage.removeItem('@ConectaPro:user');
-    setUser(null);
+    setVersaoStorage((v) => v + 1);
     // replace: o botão "voltar" do navegador não leva de volta a uma tela logada.
     navigate('/', { replace: true });
   };

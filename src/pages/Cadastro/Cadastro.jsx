@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { IMaskInput } from "react-imask";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -22,11 +22,14 @@ const Cadastro = () => {
 
   const navigate = useNavigate();
 
-  const { register, handleSubmit, reset, control, watch, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({
     mode: "onChange"
   });
 
-  const senhaAtual = watch("password");
+  const senhaAtual = useWatch({
+    control,
+    name: "password",
+  });
 
   const buscarEnderecoPorCep = async (cep) => {
     const cepLimpo = String(cep).replace(/\D/g, '');
